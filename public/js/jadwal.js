@@ -74,7 +74,7 @@
                     data.dateLabel;
                 editForm.elements.shift_id.value = data.shift;
 
-                // Hanya karyawan berrole Leader/Head yang bisa ditandai Leader
+                // Hanya karyawan berrole Leader yang bisa ditandai Leader
                 const lead = editForm.elements.status_lead;
                 lead.checked = data.lead === "1";
                 lead.disabled = data.canLead !== "1";

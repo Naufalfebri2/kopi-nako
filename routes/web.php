@@ -15,7 +15,7 @@ use App\Http\Middleware\EnsureRole;
 use App\Models\Role;
 use Illuminate\Support\Facades\Route;
 
-// Supervisor ke Dashboard, Leader/Head dan Karyawan ke Jadwal Shift. Tamu diarahkan ke login lewat Dashboard.
+// Supervisor ke Dashboard, Leader dan Karyawan ke Jadwal Shift. Tamu diarahkan ke login lewat Dashboard.
 Route::get('/', function () {
     $user = auth()->user();
 

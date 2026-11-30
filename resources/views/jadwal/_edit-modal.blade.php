@@ -27,7 +27,7 @@
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="editLead" name="status_lead" value="1">
                     <label class="form-check-label small" for="editLead">
-                        Leader pada shift ini (hanya untuk role Leader/Head)
+                        Leader pada shift ini (hanya untuk role Leader)
                     </label>
                 </div>
             </div>

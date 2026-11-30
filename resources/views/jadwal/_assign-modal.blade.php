@@ -93,7 +93,7 @@
                     <input class="form-check-input" type="checkbox" id="assignLead" name="status_lead" value="1"
                         @checked(old('status_lead'))>
                     <label class="form-check-label small" for="assignLead">
-                        Jadikan Leader pada shift ini (hanya untuk role Leader/Head)
+                        Jadikan Leader pada shift ini (hanya untuk role Leader)
                     </label>
                 </div>
 

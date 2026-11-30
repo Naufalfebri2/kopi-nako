@@ -36,7 +36,7 @@ trait ManagesAssignments
         }
 
         if ($data['status_lead'] && ! $employee->user->hasRole(Role::LEADER)) {
-            return 'Hanya karyawan dengan role Leader/Head yang bisa dijadikan Leader shift.';
+            return 'Hanya karyawan dengan role Leader yang bisa dijadikan Leader shift.';
         }
 
         return null;
@@ -71,7 +71,7 @@ trait ManagesAssignments
         $detail->loadMissing('employee.user.role', 'schedule');
 
         if ($data['status_lead'] && ! $detail->employee->user->hasRole(Role::LEADER)) {
-            return 'Hanya karyawan dengan role Leader/Head yang bisa dijadikan Leader shift.';
+            return 'Hanya karyawan dengan role Leader yang bisa dijadikan Leader shift.';
         }
 
         $shiftChanged = (int) $detail->schedule->shift_id !== (int) $data['shift_id'];

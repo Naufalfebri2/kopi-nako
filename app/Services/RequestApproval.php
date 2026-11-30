@@ -29,7 +29,7 @@ class RequestApproval
     {
     }
 
-    // Leader/Head aktif yang sedivisi dengan pengaju. Shift dan jadwal mereka tidak dipertimbangkan.
+    // Leader aktif yang sedivisi dengan pengaju. Shift dan jadwal mereka tidak dipertimbangkan.
     public function leaderEmployeeIds(ShiftRequest $request): Collection
     {
         $request->loadMissing(self::RELATIONS);
@@ -197,21 +197,21 @@ class RequestApproval
 
         [$state, $meta] = match (true) {
             ! $this->needsLeader($request) => ['skipped', $request->employee->user->hasRole(Role::KARYAWAN)
-                ? 'Tidak ada Leader/Head sedivisi'
+                ? 'Tidak ada Leader sedivisi'
                 : 'Tidak diperlukan'],
             $leaderLog !== null => [$this->logState($leaderLog), $this->logMeta($leaderLog)],
-            $awaiting === self::STEP_LEADER => ['active', 'Menunggu verifikasi Leader/Head sedivisi'],
+            $awaiting === self::STEP_LEADER => ['active', 'Menunggu verifikasi Leader sedivisi'],
             $rejected => ['waiting', 'Tidak dilanjutkan'],
             default => ['waiting', 'Belum dimulai'],
         };
-        $steps[] = ['title' => 'Verifikasi Leader/Head', 'state' => $state, 'meta' => $meta];
+        $steps[] = ['title' => 'Verifikasi Leader', 'state' => $state, 'meta' => $meta];
 
         [$state, $meta] = match (true) {
             $supervisorLog !== null => [$this->logState($supervisorLog), $this->logMeta($supervisorLog)],
             $awaiting === self::STEP_SUPERVISOR => ['active', 'Menunggu keputusan'],
             $rejected => ['waiting', 'Tidak dilanjutkan'],
             $awaiting === self::STEP_PARTNER => ['waiting', 'Menunggu persetujuan rekan tukar'],
-            default => ['waiting', 'Menunggu verifikasi Leader/Head'],
+            default => ['waiting', 'Menunggu verifikasi Leader'],
         };
         $steps[] = ['title' => 'Keputusan Supervisor', 'state' => $state, 'meta' => $meta];
 
@@ -291,18 +291,18 @@ class RequestApproval
         }
 
         $next = $this->needsLeader($request) && $this->leaderLog($request) === null
-            ? 'verifikasi Leader/Head'
+            ? 'verifikasi Leader'
             : 'keputusan Supervisor';
         $who = $step === self::STEP_PARTNER ? "disetujui rekan tukar {$actor->name}" : "sudah diverifikasi {$actor->name}";
 
         $this->notice($requester, $request, "Pengajuan {$type} Anda{$when} {$who}, menunggu {$next}");
 
-        $recipients = $next === 'verifikasi Leader/Head'
+        $recipients = $next === 'verifikasi Leader'
             ? Employee::whereIn('id', $this->leaderEmployeeIds($request))->get()
             : Employee::whereHas('user.role', fn ($q) => $q->where('name', Role::SUPERVISOR))->get();
 
         $recipients->each(fn (Employee $to) => $this->notice($to, $request,
-            "Pengajuan {$type} dari {$requester->user->name}{$when} menunggu ".($next === 'verifikasi Leader/Head'
+            "Pengajuan {$type} dari {$requester->user->name}{$when} menunggu ".($next === 'verifikasi Leader'
                 ? 'verifikasi Anda'
                 : 'keputusan Anda')));
     }

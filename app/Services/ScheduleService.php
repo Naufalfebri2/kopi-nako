@@ -29,7 +29,7 @@ class ScheduleService
     }
 
     // Id karyawan yang boleh dilihat $viewer, atau null bila boleh melihat semuanya (Supervisor).
-    // Leader/Head: dirinya dan karyawan sedivisi. Karyawan: hanya dirinya.
+    // Leader: dirinya dan karyawan sedivisi. Karyawan: hanya dirinya.
     public function visibleEmployeeIds(User $viewer): ?Collection
     {
         if ($viewer->hasRole(Role::SUPERVISOR)) {
