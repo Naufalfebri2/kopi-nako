@@ -3,8 +3,13 @@
 
     $isPartnerViewer = $req->partner_id !== null && auth()->user()->employee?->id === $req->partner_id;
 
+    // Pengaju Supervisor: persetujuan rekan tukar langsung final (tidak ada tahap Supervisor).
+    $requesterIsSupervisor = $req->employee->user->hasRole(\App\Models\Role::SUPERVISOR);
+
     $confirmApprove = match ($awaiting) {
-        'partner' => 'Setujui tukar shift ini? Pengajuan akan diteruskan ke tahap berikutnya.',
+        'partner' => $requesterIsSupervisor
+            ? 'Setujui tukar shift ini? Jadwal kedua Supervisor akan langsung ditukar.'
+            : 'Setujui tukar shift ini? Pengajuan akan diteruskan ke tahap berikutnya.',
         'leader' => 'Verifikasi pengajuan ini dan teruskan ke Supervisor?',
         default => 'Setujui pengajuan ini?',
     };
@@ -32,7 +37,11 @@
         <div class="alert kn-alert small mb-4" role="status">
             {{ $req->employee->user->name }} meminta Anda menukar shift pada
             {{ $fmt($req->shift_date, 'l, j M Y') }}.
-            Pengajuan baru diteruskan ke Leader dan Supervisor setelah Anda setuju.
+            @if ($requesterIsSupervisor)
+                Jadwal langsung ditukar setelah Anda setuju.
+            @else
+                Pengajuan baru diteruskan ke Leader dan Supervisor setelah Anda setuju.
+            @endif
         </div>
     @endif
 

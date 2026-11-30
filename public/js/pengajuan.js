@@ -125,7 +125,9 @@
         const radio = form.querySelector(
             `input[name="jenis"][value="${oldJenis}"]`,
         );
-        if (radio) radio.checked = true;
+        // Radio yang dinonaktifkan (Tukar Shift untuk Supervisor tunggal) tidak dipulihkan,
+        // supaya Izin tetap terpilih dan jenis pengajuan tetap terkirim.
+        if (radio && !radio.disabled) radio.checked = true;
     }
     if (oldDetail) form.elements.detail_id.value = oldDetail;
 

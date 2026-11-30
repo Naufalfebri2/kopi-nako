@@ -1,3 +1,8 @@
+@php
+    // Dikirim ShiftRequestController. False hanya untuk Supervisor bila hanya ada satu Supervisor aktif.
+    $swapOk = $swapAvailable ?? true;
+@endphp
+
 <div class="modal fade" id="submitModal" tabindex="-1" aria-labelledby="submitTitle" aria-hidden="true"
     data-reopen="{{ $errors->any() || (session('error') && old('detail_id')) ? '1' : '' }}">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
@@ -7,7 +12,8 @@
             @csrf
 
             <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title" id="submitTitle">Ajukan Izin / Tukar Shift</h5>
+                <h5 class="modal-title" id="submitTitle">{{ $swapOk ? 'Ajukan Izin / Tukar Shift' : 'Ajukan Izin' }}
+                </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
 
@@ -29,12 +35,18 @@
                 @if ($options->isEmpty())
                     <div class="kn-empty">Anda belum punya jadwal mendatang yang bisa diajukan.</div>
                 @else
-                    <label class="form-label small fw-semibold">Jenis Pengajuan</label>
-                    <div class="kn-seg mb-3">
-                        <input type="radio" class="btn-check" name="jenis" id="jenisIzin" value="izin" checked>
-                        <label for="jenisIzin">Izin</label>
-                        <input type="radio" class="btn-check" name="jenis" id="jenisTukar" value="tukar">
-                        <label for="jenisTukar">Tukar Shift</label>
+                    {{-- Bila tukar shift belum tersedia, pemilih jenis disembunyikan dan Izin tetap terpilih.
+                         Radio Tukar Shift dinonaktifkan supaya tidak bisa terkirim. Server juga menolaknya. --}}
+                    <div @class(['d-none' => !$swapOk])>
+                        <label class="form-label small fw-semibold">Jenis Pengajuan</label>
+                        <div class="kn-seg mb-3">
+                            <input type="radio" class="btn-check" name="jenis" id="jenisIzin" value="izin"
+                                checked>
+                            <label for="jenisIzin">Izin</label>
+                            <input type="radio" class="btn-check" name="jenis" id="jenisTukar" value="tukar"
+                                @disabled(!$swapOk)>
+                            <label for="jenisTukar">Tukar Shift</label>
+                        </div>
                     </div>
 
                     <div class="mb-2">
