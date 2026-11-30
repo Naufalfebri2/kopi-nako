@@ -24,7 +24,7 @@
         <span class="kn-avatar kn-avatar-lg">{{ $req->employee->user->initials }}</span>
         <div>
             <div class="fw-semibold">{{ $req->employee->user->name }}</div>
-            <div class="kn-muted small">{{ $req->employee->user->role?->name }}</div>
+            <div class="kn-muted small">{{ $req->employee->user->roleLabel($req->employee->job?->name) }}</div>
         </div>
     </div>
 
@@ -32,7 +32,7 @@
         <div class="alert kn-alert small mb-4" role="status">
             {{ $req->employee->user->name }} meminta Anda menukar shift pada
             {{ $fmt($req->shift_date, 'l, j M Y') }}.
-            Pengajuan baru diteruskan ke Leader/Head dan Supervisor setelah Anda setuju.
+            Pengajuan baru diteruskan ke Leader dan Supervisor setelah Anda setuju.
         </div>
     @endif
 

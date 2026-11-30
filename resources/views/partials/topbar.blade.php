@@ -53,7 +53,7 @@
                 <span class="kn-avatar">{{ auth()->user()->initials }}</span>
                 <span class="kn-profile-name d-none d-sm-block">
                     {{ auth()->user()->name }}
-                    <span class="kn-profile-role">{{ auth()->user()->role?->name }}</span>
+                    <span class="kn-profile-role">{{ auth()->user()->roleLabel() }}</span>
                 </span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">

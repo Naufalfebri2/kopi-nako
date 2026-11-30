@@ -74,7 +74,7 @@
                             </td>
                             <td>{{ $employee->nik }}</td>
                             <td>{{ $employee->job?->name }}</td>
-                            <td>{{ $employee->user->role?->name }}</td>
+                            <td>{{ $employee->user->roleLabel($employee->job?->name) }}</td>
                             <td>
                                 <span
                                     class="badge {{ $employee->status === \App\Enums\EmployeeStatus::Aktif ? 'text-bg-success' : 'text-bg-secondary' }}">

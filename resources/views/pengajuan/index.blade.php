@@ -117,7 +117,7 @@
                                     <span class="kn-avatar kn-avatar-sm">{{ $req->employee->user->initials }}</span>
                                     <div>
                                         <div class="fw-semibold">{{ $req->employee->user->name }}</div>
-                                        <div class="kn-muted small">{{ $req->employee->user->role?->name }}</div>
+                                        <div class="kn-muted small">{{ $req->employee->user->roleLabel($req->employee->job?->name) }}</div>
                                     </div>
                                 </div>
                             </td>
