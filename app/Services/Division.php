@@ -5,13 +5,15 @@ namespace App\Services;
 class Division
 {
     // Pengelompokan jabatan ke divisi (aturan dari klien). Tukar shift hanya boleh sesama divisi.
-    // Revisi: jabatan lead, head, senior, dan junior dihapus.
+    // Revisi: jabatan lead, head, senior, dan junior dihapus. Supervisor punya divisi sendiri
+    // supaya Supervisor bisa tukar shift dengan sesama Supervisor.
     private const MAP = [
         'Cook' => ['Cook', 'Cook Helper'],
         'Barista' => ['Barista'],
         'Service' => ['Service'],
         'Accounting' => ['Accounting'],
         'Security' => ['Security'],
+        'Supervisor' => ['Supervisor'],
     ];
 
     // Nama divisi untuk sebuah jabatan, atau null bila jabatan tidak dikenal.

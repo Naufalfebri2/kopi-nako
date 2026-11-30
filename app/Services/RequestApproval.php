@@ -142,8 +142,15 @@ class RequestApproval
 
             $date = $request->shift_date; // dibaca sebelum jadwal ditukar
 
-            // Jadwal baru ditukar saat Supervisor menyetujui, setelah rekan dan Leader setuju.
-            if ($approve && $step === self::STEP_SUPERVISOR && $request->partner_id !== null) {
+            // Tukar shift yang diajukan Supervisor tidak punya tahap Supervisor:
+            // persetujuan rekan (sesama Supervisor) langsung final.
+            $finalByPartner = $approve
+                && $step === self::STEP_PARTNER
+                && $this->requesterIsSupervisor($request);
+
+            // Jadwal baru ditukar saat Supervisor menyetujui (atau rekan, untuk pengaju Supervisor),
+            // setelah rekan dan Leader setuju.
+            if ($approve && $request->partner_id !== null && ($step === self::STEP_SUPERVISOR || $finalByPartner)) {
                 $this->schedules->swapAssignments($request);
             }
 
@@ -156,12 +163,12 @@ class RequestApproval
 
             if (! $approve) {
                 $request->status = RequestStatus::Ditolak;
-            } elseif ($step === self::STEP_SUPERVISOR) {
+            } elseif ($step === self::STEP_SUPERVISOR || $finalByPartner) {
                 $request->status = RequestStatus::Disetujui;
             }
             $request->save();
 
-            $this->notify($user, $request, $step, $approve, $date);
+            $this->notify($user, $request, $step, $approve, $date, $finalByPartner);
         });
     }
 
@@ -208,6 +215,8 @@ class RequestApproval
 
         [$state, $meta] = match (true) {
             $supervisorLog !== null => [$this->logState($supervisorLog), $this->logMeta($supervisorLog)],
+            // Pengaju Supervisor: tidak ada tahap Supervisor, keputusan akhir ada di rekan tukar.
+            $this->requesterIsSupervisor($request) => ['skipped', 'Tidak diperlukan'],
             $awaiting === self::STEP_SUPERVISOR => ['active', 'Menunggu keputusan'],
             $rejected => ['waiting', 'Tidak dilanjutkan'],
             $awaiting === self::STEP_PARTNER => ['waiting', 'Menunggu persetujuan rekan tukar'],
@@ -216,6 +225,13 @@ class RequestApproval
         $steps[] = ['title' => 'Keputusan Supervisor', 'state' => $state, 'meta' => $meta];
 
         return $steps;
+    }
+
+    private function requesterIsSupervisor(ShiftRequest $request): bool
+    {
+        $request->loadMissing(self::RELATIONS);
+
+        return $request->employee->user->hasRole(Role::SUPERVISOR);
     }
 
     // Tahap rekan masih ditunggu bila ada rekan dan belum ada satu pun keputusan.
@@ -266,7 +282,7 @@ class RequestApproval
         return $log->approver?->name.' · '.$log->created_at->translatedFormat('j M, H.i');
     }
 
-    private function notify(User $actor, ShiftRequest $request, ?string $step, bool $approve, ?Carbon $date): void
+    private function notify(User $actor, ShiftRequest $request, ?string $step, bool $approve, ?Carbon $date, bool $finalByPartner = false): void
     {
         $type = mb_strtolower($request->type_label);
         $requester = $request->employee;
@@ -275,6 +291,13 @@ class RequestApproval
         if (! $approve) {
             $by = $step === self::STEP_PARTNER ? "{$actor->name} (rekan tukar)" : $actor->name;
             $this->notice($requester, $request, "Pengajuan {$type} Anda{$when} ditolak oleh {$by}");
+
+            return;
+        }
+
+        if ($finalByPartner) {
+            $this->notice($requester, $request,
+                "Pengajuan {$type} Anda{$when} disetujui oleh rekan tukar {$actor->name}, jadwal sudah ditukar");
 
             return;
         }

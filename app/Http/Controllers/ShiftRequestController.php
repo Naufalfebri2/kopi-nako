@@ -64,12 +64,17 @@ class ShiftRequestController extends Controller
         ]);
 
         try {
-            $this->submission->submit($request->user(), $data);
+            $submitted = $this->submission->submit($request->user(), $data);
         } catch (DomainException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('pengajuan.index')->with('notice', 'Pengajuan berhasil dikirim.');
+        // Izin dari Supervisor langsung disetujui, jadi pesannya berbeda dari pengajuan biasa.
+        $notice = $submitted->status === RequestStatus::Disetujui
+            ? 'Pengajuan izin berhasil dikirim dan langsung disetujui.'
+            : 'Pengajuan berhasil dikirim.';
+
+        return redirect()->route('pengajuan.index')->with('notice', $notice);
     }
 
     // Isi panel detail (dimuat lewat fetch).
@@ -113,9 +118,12 @@ class ShiftRequestController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
+        // Status dibaca setelah decide(): bila persetujuan rekan sudah final (pengaju Supervisor),
+        // status langsung Disetujui walau tahapnya masih tahap rekan.
         $notice = match (true) {
             ! $approve && $step === RequestApproval::STEP_PARTNER => 'Anda menolak tukar shift. Pengajuan ditolak.',
             ! $approve => 'Pengajuan ditolak.',
+            $step === RequestApproval::STEP_PARTNER && $shiftRequest->status === RequestStatus::Disetujui => 'Anda menyetujui tukar shift. Pengajuan disetujui dan jadwal kedua karyawan ditukar.',
             $step === RequestApproval::STEP_PARTNER => 'Anda menyetujui tukar shift. Pengajuan diteruskan ke tahap berikutnya.',
             $step === RequestApproval::STEP_LEADER => 'Pengajuan diverifikasi dan diteruskan ke Supervisor.',
             $shiftRequest->partner_id !== null => 'Pengajuan disetujui dan jadwal kedua karyawan ditukar.',
@@ -198,7 +206,8 @@ class ShiftRequestController extends Controller
         };
     }
 
-    // Data untuk form Ajukan Baru: jadwal milik pengguna dan rekan yang bisa diajak tukar
+    // Data untuk form Ajukan Baru: jadwal milik pengguna dan rekan yang bisa diajak tukar.
+    // swapAvailable: opsi Tukar Shift disembunyikan untuk Supervisor bila hanya ada satu Supervisor aktif.
     private function submitData(User $user): array
     {
         $canSubmit = $user->employee !== null;
@@ -206,6 +215,7 @@ class ShiftRequestController extends Controller
 
         return [
             'canSubmit' => $canSubmit,
+            'swapAvailable' => $this->submission->swapAvailable($user),
             'options' => $options,
             'submitMap' => $options->mapWithKeys(fn (array $option) => [
                 $option['id'] => ['canSwap' => $option['canSwap'], 'partners' => $option['partners']],

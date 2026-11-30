@@ -7,6 +7,7 @@ use App\Services\RequestApproval;
 use App\Enums\EmployeeStatus;
 use App\Enums\RequestStatus;
 use App\Models\Employee;
+use App\Models\LogRequest;
 use App\Models\Notification;
 use App\Models\Role;
 use App\Models\ShiftRequest;
@@ -22,6 +23,19 @@ class RequestSubmission
 
     public function __construct(private RequestApproval $approval, private Division $divisions)
     {
+    }
+
+    // Opsi Tukar Shift di form Ajukan. Supervisor baru boleh tukar shift bila ada lebih dari satu
+    // Supervisor aktif (rekan tukarnya hanya sesama Supervisor, lihat Division). Role lain selalu boleh.
+    public function swapAvailable(User $user): bool
+    {
+        if (! $user->hasRole(Role::SUPERVISOR)) {
+            return true;
+        }
+
+        return Employee::where('status', EmployeeStatus::Aktif)
+            ->whereHas('user.role', fn ($query) => $query->where('name', Role::SUPERVISOR))
+            ->count() > 1;
     }
 
     // Jadwal mendatang milik karyawan, beserta rekan sedivisi yang bisa diajak tukar shift
@@ -79,7 +93,8 @@ class RequestSubmission
         });
     }
 
-    // Melempar DomainException bila pengajuan tidak valid
+    // Melempar DomainException bila pengajuan tidak valid.
+    // Izin dari Supervisor langsung disetujui (tanpa tahap persetujuan).
     public function submit(User $user, array $data): ShiftRequest
     {
         $employee = $user->employee
@@ -102,19 +117,36 @@ class RequestSubmission
         }
 
         $isSwap = $data['jenis'] === 'tukar';
-        $partner = $isSwap ? $this->validPartner($own, $employee, $data['partner_detail_id'] ?? null, $busy) : null;
 
-        return DB::transaction(function () use ($user, $employee, $own, $partner, $isSwap, $data) {
+        if ($isSwap && ! $this->swapAvailable($user)) {
+            throw new DomainException('Tukar shift belum tersedia karena hanya ada satu Supervisor aktif.');
+        }
+
+        $partner = $isSwap ? $this->validPartner($own, $employee, $data['partner_detail_id'] ?? null, $busy) : null;
+        $autoApprove = ! $isSwap && $user->hasRole(Role::SUPERVISOR);
+
+        return DB::transaction(function () use ($user, $employee, $own, $partner, $isSwap, $autoApprove, $data) {
             $request = ShiftRequest::create([
                 'employee_id' => $employee->id,
                 'schedule_id' => $own->id_schedule,
                 'leave_id' => $isSwap ? null : $data['leave_id'],
                 'partner_id' => $partner?->id_employee,
                 'partner_schedule_id' => $partner?->id_schedule,
-                'status' => RequestStatus::Menunggu,
+                'status' => $autoApprove ? RequestStatus::Disetujui : RequestStatus::Menunggu,
                 'reason' => $data['reason'],
                 'created_by' => $user->id,
             ]);
+
+            if ($autoApprove) {
+                // Dicatat sebagai keputusan Supervisor itu sendiri, supaya riwayat dan stepper tetap konsisten.
+                LogRequest::create([
+                    'id_shiftrequest' => $request->id,
+                    'approve_by' => $user->id,
+                    'status' => RequestStatus::Disetujui,
+                ]);
+
+                return $request;
+            }
 
             $this->notifySubmitted($employee, $request, $own, $partner);
 
