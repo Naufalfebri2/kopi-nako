@@ -13,26 +13,27 @@ use Illuminate\Database\Seeder;
 class StaffSeeder extends Seeder
 {
     // [nama, role akses, bagian depan email, jabatan]
+    // Revisi: jabatan lead, head, senior, dan junior dihapus; Barista ditambahkan.
     private const STAFF = [
-        ['Juandi', 'Supervisor', 'juandi', 'Supervisor'],
-        ['Alfi Fatan', 'Leader/Head', 'alfi', 'Head Barista'],
-        ['Fatah', 'Leader/Head', 'fatah', 'Lead Cook'],
-        ['Hendriansyah', 'Leader/Head', 'hendri', 'Lead Service'],
-        ['M. Fikri', 'Karyawan', 'fikri', 'Accounting'],
-        ['Samsul', 'Karyawan', 'samsul', 'Security'],
-        ['Fajar M.', 'Karyawan', 'fajar', 'Senior Barista'],
-        ['M. Haikal', 'Karyawan', 'haikal', 'Senior Barista'],
-        ['Artie', 'Karyawan', 'artie', 'Junior Barista'],
-        ['Inge', 'Karyawan', 'inge', 'Junior Barista'],
-        ['Keanu', 'Karyawan', 'keanu', 'Service'],
-        ['Adam', 'Karyawan', 'adam', 'Service'],
-        ['Nayla', 'Karyawan', 'nayla', 'Service'],
-        ['Eliya', 'Karyawan', 'eliya', 'Service'],
-        ['Kaisar', 'Karyawan', 'kaisar', 'Cook'],
-        ['Rahma', 'Karyawan', 'rahma', 'Cook Helper'],
-        ['Anisa', 'Karyawan', 'anisa', 'Cook Helper'],
-        ['Ivone', 'Karyawan', 'ivone', 'Cook Helper'],
-        ['Wahyudi', 'Karyawan', 'wahyudi', 'Cook Helper'],
+        ['Juandi', Role::SUPERVISOR, 'juandi', 'Supervisor'],
+        ['Alfi Fatan', Role::LEADER, 'alfi', 'Barista'],
+        ['Fatah', Role::LEADER, 'fatah', 'Cook'],
+        ['Hendriansyah', Role::LEADER, 'hendri', 'Service'],
+        ['M. Fikri', Role::KARYAWAN, 'fikri', 'Accounting'],
+        ['Samsul', Role::KARYAWAN, 'samsul', 'Security'],
+        ['Fajar M.', Role::KARYAWAN, 'fajar', 'Barista'],
+        ['M. Haikal', Role::KARYAWAN, 'haikal', 'Barista'],
+        ['Artie', Role::KARYAWAN, 'artie', 'Barista'],
+        ['Inge', Role::KARYAWAN, 'inge', 'Barista'],
+        ['Keanu', Role::KARYAWAN, 'keanu', 'Service'],
+        ['Adam', Role::KARYAWAN, 'adam', 'Service'],
+        ['Nayla', Role::KARYAWAN, 'nayla', 'Service'],
+        ['Eliya', Role::KARYAWAN, 'eliya', 'Service'],
+        ['Kaisar', Role::KARYAWAN, 'kaisar', 'Cook'],
+        ['Rahma', Role::KARYAWAN, 'rahma', 'Cook Helper'],
+        ['Anisa', Role::KARYAWAN, 'anisa', 'Cook Helper'],
+        ['Ivone', Role::KARYAWAN, 'ivone', 'Cook Helper'],
+        ['Wahyudi', Role::KARYAWAN, 'wahyudi', 'Cook Helper'],
     ];
 
     public function run(EmployeeCode $codes): void
