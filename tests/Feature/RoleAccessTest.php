@@ -40,7 +40,8 @@ class RoleAccessTest extends TestCase
 
     public function test_leader_dan_karyawan_hanya_jadwal_dan_pengajuan(): void
     {
-        foreach ([[Role::LEADER, 'Lead Cook'], [Role::KARYAWAN, 'Cook']] as $i => [$role, $job]) {
+        // Revisi: jabatan lead dihapus, Leader memakai jabatan Cook.
+        foreach ([[Role::LEADER, 'Cook'], [Role::KARYAWAN, 'Cook']] as $i => [$role, $job]) {
             $user = $this->makeUser($role, $job, "u{$i}@example.com");
 
             $this->actingAs($user)->get(route('dashboard'))->assertForbidden();

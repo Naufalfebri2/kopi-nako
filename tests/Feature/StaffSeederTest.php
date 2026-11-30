@@ -18,13 +18,13 @@ class StaffSeederTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['Supervisor', 'Leader/Head', 'Karyawan'] as $role) {
+        foreach ([Role::SUPERVISOR, Role::LEADER, Role::KARYAWAN] as $role) {
             Role::create(['name' => $role]);
         }
 
+        // Revisi: jabatan lead, head, senior, dan junior dihapus; Barista ditambahkan.
         foreach ([
-            'Supervisor', 'Head Barista', 'Lead Cook', 'Lead Service', 'Accounting', 'Security',
-            'Senior Barista', 'Junior Barista', 'Service', 'Cook', 'Cook Helper',
+            'Supervisor', 'Accounting', 'Security', 'Barista', 'Service', 'Cook', 'Cook Helper',
         ] as $job) {
             Job::create(['name' => $job]);
         }

@@ -21,8 +21,8 @@ class LeaderDivisionTest extends TestCase
     private Employee $spv;
     private Employee $anisa;       // Cook Helper, Siang
     private Employee $rahma;       // Cook, Pagi (rekan tukar)
-    private Employee $fatah;       // Lead Cook, tidak dijadwalkan (libur)
-    private Employee $hendri;      // Lead Service, Leader shift Siang (shift yang sama dengan Anisa)
+    private Employee $fatah;       // Leader divisi Cook (jabatan Cook), tidak dijadwalkan (libur)
+    private Employee $hendri;      // Leader divisi Service (jabatan Service), Leader shift Siang (shift yang sama dengan Anisa)
 
     protected function setUp(): void
     {
@@ -45,8 +45,9 @@ class LeaderDivisionTest extends TestCase
         $this->spv = $make($spvRole, 'Supervisor', 'Juandi', 'spv@example.com', '1');
         $this->anisa = $make($staffRole, 'Cook Helper', 'Anisa', 'anisa@example.com', '2');
         $this->rahma = $make($staffRole, 'Cook', 'Rahma', 'rahma@example.com', '3');
-        $this->fatah = $make($leaderRole, 'Lead Cook', 'Fatah', 'fatah@example.com', '4');
-        $this->hendri = $make($leaderRole, 'Lead Service', 'Hendriansyah', 'hendri@example.com', '5');
+        // Revisi: jabatan lead dihapus, Leader memakai jabatan Cook / Service.
+        $this->fatah = $make($leaderRole, 'Cook', 'Fatah', 'fatah@example.com', '4');
+        $this->hendri = $make($leaderRole, 'Service', 'Hendriansyah', 'hendri@example.com', '5');
 
         $date = today()->addDay()->toDateString();
 
@@ -58,7 +59,7 @@ class LeaderDivisionTest extends TestCase
         $schedule($this->anisa, $siang);
         $schedule($this->rahma, $pagi);
         $schedule($this->hendri, $siang, true); // Leader shift Siang, tetapi divisi Service
-        // Fatah (Lead Cook) sengaja tidak dijadwalkan: libur.
+        // Fatah (Leader divisi Cook) sengaja tidak dijadwalkan: libur.
     }
 
     private function detailId(Employee $employee): int
@@ -85,7 +86,7 @@ class LeaderDivisionTest extends TestCase
         // Supervisor belum boleh sebelum Leader.
         $decide($this->spv->user, 'setujui')->assertForbidden();
 
-        // Leader sedivisi (Lead Cook) berwenang walau libur.
+        // Leader sedivisi (divisi Cook) berwenang walau libur.
         $decide($this->fatah->user, 'setujui')->assertSessionHas('notice');
         $decide($this->spv->user, 'setujui')->assertSessionHas('notice');
 

@@ -34,11 +34,12 @@ class ScheduleVisibilityTest extends TestCase
             ]);
         };
 
+        // Revisi: jabatan lead dan senior dihapus; Leader divisi Cook memakai jabatan Cook.
         $make('spv', Role::SUPERVISOR, 'Supervisor', 'Juandi');
-        $make('lead', Role::LEADER, 'Lead Cook', 'Fatah');
+        $make('lead', Role::LEADER, 'Cook', 'Fatah');
         $make('cook', Role::KARYAWAN, 'Cook', 'Anisa');
         $make('helper', Role::KARYAWAN, 'Cook Helper', 'Rahma');
-        $make('barista', Role::KARYAWAN, 'Senior Barista', 'Haikal');
+        $make('barista', Role::KARYAWAN, 'Barista', 'Haikal');
     }
 
     private function names(User $user): array

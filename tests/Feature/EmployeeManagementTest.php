@@ -30,8 +30,9 @@ class EmployeeManagementTest extends TestCase
         $this->leaderRole     = Role::create(['name' => Role::LEADER]);
         $this->karyawanRole   = Role::create(['name' => Role::KARYAWAN]);
         // Jabatan harus cocok dengan role (aturan pasangan role dan jabatan).
+        // Revisi: jabatan lead dihapus, Leader memakai jabatan Cook.
         $this->job     = Job::create(['name' => 'Service']);
-        $this->leadJob = Job::create(['name' => 'Lead Cook']);
+        $this->leadJob = Job::create(['name' => 'Cook']);
         $this->spvJob  = Job::create(['name' => 'Supervisor']);
     }
 
