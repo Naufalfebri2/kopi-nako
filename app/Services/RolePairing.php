@@ -7,10 +7,11 @@ use App\Models\Role;
 class RolePairing
 {
     // Jabatan yang boleh dipakai tiap role (berdasarkan nama di tabel roles dan job).
+    // Revisi: jabatan lead, head, senior, dan junior dihapus; Barista ditambahkan.
     private const MAP = [
         Role::SUPERVISOR => ['Supervisor'],
-        Role::LEADER => ['Head Barista', 'Lead Cook', 'Lead Service'],
-        Role::KARYAWAN => ['Accounting', 'Security', 'Senior Barista', 'Junior Barista', 'Service', 'Cook', 'Cook Helper'],
+        Role::LEADER => ['Barista', 'Cook', 'Service'],
+        Role::KARYAWAN => ['Accounting', 'Security', 'Barista', 'Service', 'Cook', 'Cook Helper'],
     ];
 
     public function allowedJobs(string $roleName): array

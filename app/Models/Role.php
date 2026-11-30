@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Role extends Model
 {
     public const KARYAWAN = 'Karyawan';
-    public const LEADER = 'Leader/Head';
+    public const LEADER = 'Leader';
     public const SUPERVISOR = 'Supervisor';
 
     protected $table = 'roles';
