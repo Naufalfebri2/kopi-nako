@@ -118,6 +118,32 @@
         counter.textContent = reason.value.length + " karakter";
     });
 
+    // Cegah pengiriman ganda (klik dua kali): tombol dinonaktifkan begitu form yang valid terkirim.
+    const sendButton = form.querySelector('button[type="submit"]');
+    let sending = false;
+
+    form.addEventListener("submit", (event) => {
+        if (sending) {
+            event.preventDefault();
+            return;
+        }
+        sending = true;
+        if (sendButton) {
+            sendButton.disabled = true;
+            sendButton.textContent = "Mengirim…";
+        }
+    });
+
+    // Kembali lewat tombol back browser: pulihkan tombol.
+    window.addEventListener("pageshow", (event) => {
+        if (!event.persisted) return;
+        sending = false;
+        if (sendButton) {
+            sendButton.disabled = false;
+            sendButton.textContent = "Kirim Pengajuan";
+        }
+    });
+
     // Pulihkan isian bila penyimpanan gagal
     const { oldJenis, oldDetail, oldPartner, oldLeave } = form.dataset;
 

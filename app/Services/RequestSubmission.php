@@ -43,7 +43,7 @@ class RequestSubmission
     {
         $employee->loadMissing('job');
         $ownJob = $employee->job?->name;
-        $busy = $this->busyKeys();
+        $busy = $this->busyKeys()->merge($this->leaveKeys());
 
         $own = ShiftScheduleDetail::with('schedule.masterShift')
             ->where('id_employee', $employee->id)
@@ -110,22 +110,37 @@ class RequestSubmission
             throw new DomainException('Jadwal ini sudah lewat.');
         }
 
-        $busy = $this->busyKeys();
-
-        if ($busy->contains($this->key($own->id_employee, $own->id_schedule))) {
-            throw new DomainException('Jadwal ini sudah punya pengajuan yang menunggu.');
-        }
-
         $isSwap = $data['jenis'] === 'tukar';
-
-        if ($isSwap && ! $this->swapAvailable($user)) {
-            throw new DomainException('Tukar shift belum tersedia karena hanya ada satu Supervisor aktif.');
-        }
-
-        $partner = $isSwap ? $this->validPartner($own, $employee, $data['partner_detail_id'] ?? null, $busy) : null;
         $autoApprove = ! $isSwap && $user->hasRole(Role::SUPERVISOR);
 
-        return DB::transaction(function () use ($user, $employee, $own, $partner, $isSwap, $autoApprove, $data) {
+        return DB::transaction(function () use ($user, $employee, $own, $isSwap, $autoApprove, $data) {
+            // Kunci baris jadwal yang terlibat, lalu cek ulang pengajuan yang sedang berjalan di dalam
+            // transaksi. Dua pengiriman bersamaan (klik ganda) tidak bisa lolos bersamaan.
+            ShiftScheduleDetail::whereIn('id', array_filter([
+                (int) $own->id,
+                $isSwap ? (int) ($data['partner_detail_id'] ?? 0) : 0,
+            ]))->lockForUpdate()->pluck('id');
+
+            $busy = $this->busyKeys();
+            $leave = $this->leaveKeys();
+            $ownKey = $this->key($own->id_employee, $own->id_schedule);
+
+            if ($busy->contains($ownKey)) {
+                throw new DomainException('Jadwal ini sudah punya pengajuan yang menunggu.');
+            }
+
+            if ($leave->contains($ownKey)) {
+                throw new DomainException('Jadwal ini sudah punya izin yang disetujui.');
+            }
+
+            if ($isSwap && ! $this->swapAvailable($user)) {
+                throw new DomainException('Tukar shift belum tersedia karena hanya ada satu Supervisor aktif.');
+            }
+
+            $partner = $isSwap
+                ? $this->validPartner($own, $employee, $data['partner_detail_id'] ?? null, $busy, $leave)
+                : null;
+
             $request = ShiftRequest::create([
                 'employee_id' => $employee->id,
                 'schedule_id' => $own->id_schedule,
@@ -154,7 +169,7 @@ class RequestSubmission
         });
     }
 
-    private function validPartner(ShiftScheduleDetail $own, Employee $employee, $partnerDetailId, Collection $busy): ShiftScheduleDetail
+    private function validPartner(ShiftScheduleDetail $own, Employee $employee, $partnerDetailId, Collection $busy, Collection $leave): ShiftScheduleDetail
     {
         if ($own->status_lead) {
             throw new DomainException('Leader pada shift ini tidak bisa tukar shift.');
@@ -192,8 +207,14 @@ class RequestSubmission
             throw new DomainException('Rekan harus berasal dari divisi yang sama.');
         }
 
-        if ($busy->contains($this->key($partner->id_employee, $partner->id_schedule))) {
+        $partnerKey = $this->key($partner->id_employee, $partner->id_schedule);
+
+        if ($busy->contains($partnerKey)) {
             throw new DomainException('Rekan yang dipilih sudah punya pengajuan yang menunggu.');
+        }
+
+        if ($leave->contains($partnerKey)) {
+            throw new DomainException('Rekan yang dipilih sudah punya izin yang disetujui pada tanggal itu.');
         }
 
         return $partner;
@@ -208,6 +229,17 @@ class RequestSubmission
                 $this->key($request->employee_id, $request->schedule_id),
                 $request->partner_id ? $this->key($request->partner_id, $request->partner_schedule_id) : null,
             ]))
+            ->values();
+    }
+
+    // Kunci "karyawan:jadwal" untuk jadwal yang sudah punya izin disetujui
+    // (termasuk izin Supervisor yang langsung disetujui). Tidak boleh diajukan lagi.
+    private function leaveKeys(): Collection
+    {
+        return ShiftRequest::where('status', RequestStatus::Disetujui)
+            ->whereNotNull('leave_id')
+            ->get(['employee_id', 'schedule_id'])
+            ->map(fn (ShiftRequest $request) => $this->key($request->employee_id, $request->schedule_id))
             ->values();
     }
 

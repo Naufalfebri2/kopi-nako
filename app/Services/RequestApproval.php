@@ -30,6 +30,8 @@ class RequestApproval
     }
 
     // Leader aktif yang sedivisi dengan pengaju. Shift dan jadwal mereka tidak dipertimbangkan.
+    // Rekan tukar tidak dihitung: ia tidak boleh memutuskan di tahap Leader, jadi bila ia satu-satunya
+    // Leader di divisi itu, tahap Leader dilewati supaya persetujuan tidak macet.
     public function leaderEmployeeIds(ShiftRequest $request): Collection
     {
         $request->loadMissing(self::RELATIONS);
@@ -44,6 +46,8 @@ class RequestApproval
             ->where('status', EmployeeStatus::Aktif)
             ->whereHas('user.role', fn ($query) => $query->where('name', Role::LEADER))
             ->get()
+            ->reject(fn (Employee $leader) => $request->partner_id !== null
+                && (int) $leader->id === (int) $request->partner_id)
             ->filter(fn (Employee $leader) => $this->divisions->of($leader->job?->name) === $division)
             ->pluck('id')
             ->values();
